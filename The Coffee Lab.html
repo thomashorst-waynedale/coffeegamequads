@@ -1,0 +1,835 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head><body>
+<title>The Coffee Lab</title>
+<meta name="claude:search" content="A coffee shop strategy game for Algebra 1 where students find the vertex of hidden quadratic taste curves and use factored form to set the best price. Players brew recipes, plot data on a graph-paper notebook, mirror points across an axis of symmetry, buy research, and race a rival chain to $15,000. It looks like an illustrated street scene with two storefronts above a lab notebook, like Lemonade Stand with parabolas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--house:#1b120e;--house2:#2b1d16;--houseInk:#f6eee8;--houseMuted:#bfa999;
+--paper:light-dark(#ffffff,#1f2326);--paper2:light-dark(#eef3f6,#2a3034);--ink:light-dark(#1d1a17,#eef1f3);--muted:light-dark(#5e6266,#a9b1b7);
+--line:light-dark(#d5dee6,#3a4248);--grid:light-dark(#dde9f5,#2c3a46);--grid2:light-dark(#b9cfe6,#3f5466);
+--teal:#0f9b83;--tealD:light-dark(#0a6b5b,#4fd1b6);--red:#e8462f;--redD:light-dark(#b52e1c,#ff8a76);--gold:#ffbf2e;--blue:light-dark(#2563d6,#7fb0ff);--gray:light-dark(#8a9096,#8f979d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--house);color:var(--houseInk);font:16px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.08;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.pos{color:var(--tealD);font-weight:700}.neg{color:var(--redD);font-weight:700}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:16px;align-items:center;padding-block:14px}
+.brand h1{font-size:clamp(24px,3vw,32px);color:var(--gold)}
+.brand div{color:var(--houseMuted);font-size:14px}
+.race{display:grid;gap:6px}
+.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.lane b{font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.track{height:14px;border-radius:7px;background:#3a2a21;overflow:hidden;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:7px;transition:width .6s ease}
+.track.me i{background:linear-gradient(90deg,#0b7f6b,#2fd3b3)}
+.track.them i{background:linear-gradient(90deg,#a8321f,#ff6b4f)}
+.lane span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hudBtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hb{background:var(--house2);color:var(--houseInk);border:1px solid #4a372c;border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+.hb:hover{border-color:var(--gold)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--houseMuted);padding-bottom:10px}
+.stats b{color:var(--houseInk);font-size:16px}
+
+/* forecast */
+.fc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.fd{background:var(--house2);border:2px solid transparent;border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 8px;align-items:center;font-size:13px;color:var(--houseMuted)}
+.fd svg{grid-row:span 2;width:40px;height:40px}
+.fd b{color:var(--houseInk);font-size:15px}
+.fd.now{border-color:var(--gold);background:#3a281d}
+.chips{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-size:12px;border-radius:999px;padding:1px 8px;background:#4a372c;color:#ffe3b0}
+.chip.critic{background:#5b2a6e;color:#f1d6ff}
+.news{display:flex;gap:10px;align-items:flex-start;background:#3a281d;border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:15px}
+.news b{color:var(--gold)}
+
+/* scene */
+.scene{position:relative;border-radius:16px;overflow:hidden;background:#87c6ee}
+.scene svg{display:block;width:100%;height:auto}
+.rain line{stroke:#d8ecff;stroke-width:2;opacity:.55;animation:fall .7s linear infinite}
+@keyframes fall{from{transform:translate(0,-40px)}to{transform:translate(-14px,60px)}}
+.tally{position:absolute;right:12px;top:12px;background:rgba(27,18,14,.85);color:#fff;border-radius:10px;padding:6px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.35fr);gap:16px;padding-block:16px 32px}
+.col{display:grid;gap:16px;align-content:start}
+.card{background:var(--paper);color:var(--ink);border-radius:16px;padding:18px}
+.card h2{font-size:22px;margin-bottom:4px;color:var(--ink)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 5.2em;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ctl label{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.ctl label small{font-weight:400;color:var(--muted)}
+.ctl input[type=range]{grid-column:1;width:100%;accent-color:var(--teal);height:28px}
+.num{width:100%;font-size:16px;padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-align:center;font-family:"JetBrains Mono",monospace}
+.ctl .num{grid-row:span 2;grid-column:2;align-self:center}
+.cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cost div{background:var(--paper2);border-radius:10px;padding:8px;text-align:center;font-size:13px;color:var(--muted)}
+.cost b{display:block;font-size:18px;color:var(--ink)}
+.beans{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--paper2);border-radius:10px;padding:10px 12px;font-size:14px}
+.go{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:12px 14px;min-height:48px;font-weight:700;color:#fff;background:var(--teal)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.big{font-family:"Lilita One",sans-serif;font-weight:400;font-size:22px;background:var(--red)}
+.btn.ghost{background:var(--paper2);color:var(--ink)}
+.btn.small{min-height:40px;padding:8px 12px;font-size:14px}
+.btn.gold{background:var(--gold);color:#2a1a0a}
+.btn.blue{background:var(--blue);color:#fff}
+
+/* notebook */
+.seg{display:flex;gap:4px;background:var(--paper2);border-radius:12px;padding:4px;flex-wrap:wrap}
+.seg button{flex:1;border:0;border-radius:9px;background:transparent;color:var(--ink);padding:8px 10px;min-height:40px;font-weight:700;font-size:14px;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--tealD)}
+.nbTop{display:grid;gap:8px;margin-bottom:10px}
+.graphBox{position:relative;background:light-dark(#fbfdff,#192127);border:1px solid var(--line);border-radius:12px;touch-action:none}
+.graphBox svg{display:block;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tool{background:var(--paper2);border-radius:12px;padding:12px}
+.tool h3{font-size:17px;color:var(--ink);margin-bottom:6px}
+.tool .btn.ghost{background:var(--paper);border:1px solid var(--line)}
+.tool p{font-size:13px;color:var(--muted);margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .num{width:6em}
+.eq{font-family:"JetBrains Mono",monospace;font-size:15px;background:var(--paper);border:1px dashed var(--blue);border-radius:8px;padding:8px;margin-top:6px;overflow-wrap:anywhere;color:var(--ink)}
+.pts{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.lock{display:grid;place-items:center;text-align:center;gap:8px;padding:18px;background:var(--paper2);border-radius:12px;color:var(--muted);font-size:14px}
+.spy{border:2px solid var(--red)}
+.spy h2{color:var(--redD)}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px}
+.toggle input{width:22px;height:22px;accent-color:var(--red)}
+.tbl{overflow-x:auto;max-height:320px;overflow-y:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--paper2);font-size:13px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 0 40px}
+.foot button{background:transparent;color:var(--houseMuted);border:1px solid #4a372c;border-radius:10px;padding:10px 16px;min-height:44px}
+
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;max-width:min(720px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(20,12,8,.78)}
+.dl{padding:24px;max-height:88vh;overflow-y:auto}
+.dl h2{font-size:30px;margin-bottom:6px}
+.dl p{margin:0 0 10px}
+.x{float:right;background:var(--paper2);border:0;border-radius:10px;width:44px;height:44px;font-size:22px;color:var(--ink)}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:14px}
+.bar div{height:16px;background:var(--paper2);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.money{display:grid;gap:4px;background:var(--paper2);border-radius:12px;padding:12px;font-size:15px}
+.money div{display:flex;justify-content:space-between;gap:10px}
+.money .tot{border-top:1px solid var(--line);padding-top:6px;font-size:18px}
+.quote{font-style:italic;border-left:4px solid var(--gold);padding:8px 12px;background:var(--paper2);border-radius:0 8px 8px 0;margin:10px 0}
+.flag{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;background:light-dark(#fff4d6,#3b3220)}
+.flag.bad{background:light-dark(#ffe3de,#3f2420)}
+.flag.good{background:light-dark(#dff7ef,#1d3a33)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.badge{border-radius:12px;padding:10px;background:var(--paper2);font-size:13px;color:var(--muted)}
+.badge b{display:block;color:var(--ink);font-size:15px}
+.badge.got{background:light-dark(#fff1c4,#3b3220);color:var(--ink)}
+.badge svg{width:28px;height:28px;float:right}
+.guide h3{font-size:20px;margin:16px 0 4px;color:var(--tealD)}
+.guide .eq{border-color:var(--teal)}
+.welcome{background:var(--house);color:var(--houseInk)}
+.welcome .dl h2{font-size:clamp(34px,6vw,48px);color:var(--gold)}
+.welcome input{width:100%;font-size:18px;padding:12px;border-radius:10px;border:2px solid #4a372c;background:var(--house2);color:#fff;margin:8px 0}
+.stakes{background:var(--house2);border-left:4px solid var(--red);padding:12px 14px;border-radius:8px;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;z-index:99;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+textarea{width:100%;font-family:"JetBrains Mono",monospace;font-size:13px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper2);color:var(--ink);resize:none}
+
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.hud{grid-template-columns:minmax(0,1fr)}.hudBtns{justify-content:flex-start}}
+@media(max-width:600px){.fc{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.fd{grid-template-columns:minmax(0,1fr);padding:6px;text-align:center;justify-items:center}.fd svg{grid-row:auto;width:30px;height:30px}.fd .tmp{display:none}.tools{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:5.5em minmax(0,1fr) 4.8em}.bar{grid-template-columns:6.5em minmax(0,1fr) 3.5em}.chip{font-size:11px;padding:0 5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hud">
+    <div class="brand"><h1 id="shopName">The Coffee Lab</h1><div>vs. Roaster Co. · first to $15,000 buys the building</div></div>
+    <div class="race" aria-label="Race to $15,000">
+      <div class="lane"><span id="meLbl">You</span><div class="track me"><i id="meBar" style="width:0"></i></div><b id="bank">$0</b></div>
+      <div class="lane"><span>Roaster Co.</span><div class="track them"><i id="themBar" style="width:0"></i></div><b id="rival">$0</b></div>
+    </div>
+    <div class="hudBtns">
+      <button class="hb" data-act="shop">Upgrades</button>
+      <button class="hb" data-act="guide">Guide</button>
+      <button class="hb" data-act="badges">Badges <span id="bCount">0</span></button>
+      <button class="hb" data-act="reset" id="resetBtn">New game</button>
+    </div>
+  </header>
+  <div class="stats" aria-live="polite"><span>Day <b id="day">1</b></span><span>Buzz <b id="buzz">0</b></span><span id="reviewStat"></span><span id="saved">Progress saves automatically</span></div>
+  <div class="fc" id="forecast" aria-label="Five-day forecast"></div>
+  <div class="news" id="news"></div>
+  <div class="scene" id="scene"><svg id="street" viewBox="0 0 1000 330" role="img" aria-label="Street scene with your café and Roaster Co. across the way"></svg><div class="tally" id="tally" hidden></div></div>
+</div>
+
+<div class="wrap main">
+  <div class="col">
+    <section class="card" aria-labelledby="stTitle">
+      <h2 id="stTitle">Barista station</h2>
+      <p class="sub">Every ingredient has its own hidden parabola. Find each peak.</p>
+      <div class="ctl"><label for="t">Temperature <small>0 = iced · 10 = scalding</small></label><input type="range" id="t" min="0" max="10" step="0.1"><input class="num" id="tN" type="number" min="0" max="10" step="0.1" aria-label="Temperature value"></div>
+      <div class="ctl"><label for="s">Sweetness <small>0 = black · 10 = syrup</small></label><input type="range" id="s" min="0" max="10" step="0.1"><input class="num" id="sN" type="number" min="0" max="10" step="0.1" aria-label="Sweetness value"></div>
+      <div class="ctl"><label for="i">Intensity <small>0 = weak · 10 = rocket fuel</small></label><input type="range" id="i" min="0" max="10" step="0.1"><input class="num" id="iN" type="number" min="0" max="10" step="0.1" aria-label="Intensity value"></div>
+      <div class="ctl"><label for="p">Price per cup <small>$0.50 to $20</small></label><input type="range" id="p" min="0.5" max="20" step="0.05"><input class="num" id="pN" type="number" min="0.5" max="20" step="0.05" aria-label="Price in dollars"></div>
+      <div class="cost"><div>Cost per cup<b id="uc">$0</b></div><div>Margin per cup<b id="um">$0</b></div><div>Daily rent<b>$150</b></div></div>
+      <div class="beans"><span id="beanTxt">No bulk beans. Beans cost $0.15 per unit of intensity.</span><button class="btn small blue" data-act="sack">Bulk sack $220</button></div>
+      <div class="go"><button class="btn ghost" data-act="close" id="closeBtn">Stay closed</button><button class="btn big" data-act="open" id="openBtn">Brew &amp; open</button></div>
+    </section>
+
+    <section class="card spy" aria-labelledby="spyTitle">
+      <h2 id="spyTitle">Espionage desk</h2>
+      <p class="sub">Leak a fake <b>temperature</b> to Roaster Co. Their test kitchen rejects anything that scores under their cutoff. Land just above it to hurt them most.</p>
+      <div id="spyBody"></div>
+    </section>
+
+    <section class="card" aria-labelledby="priceTitle">
+      <h2 id="priceTitle">Price lab</h2>
+      <p class="sub">Profit is a parabola too. Find the price at its peak.</p>
+      <div id="priceBody"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" aria-labelledby="nbTitle">
+      <h2 id="nbTitle">Lab notebook</h2>
+      <p class="sub">Each brew plots its scores here. Drag the red mirror line until the reflected points land on the real ones. The line is then the axis of symmetry.</p>
+      <div class="nbTop">
+        <div class="seg" role="tablist" aria-label="Weather" id="nbW"></div>
+        <div class="seg" role="tablist" aria-label="Ingredient" id="nbG"></div>
+      </div>
+      <div class="graphBox" id="gBox"><svg id="graph" aria-label="Scatter plot of ingredient amount against score"></svg></div>
+      <div class="legend"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--gray)"/></svg>Old owner's notes</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--teal)"/></svg>Your brews</span><span><svg width="12" height="12"><rect x="1" y="1" width="10" height="10" fill="var(--blue)"/></svg>Test batches</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="var(--red)" stroke-width="2"/></svg>Mirror images</span></div>
+      <div class="row"><label for="axisIn"><b>Mirror line x =</b></label><input class="num" id="axisIn" type="number" min="0" max="10" step="0.1" placeholder="—"><button class="btn small ghost" data-act="axisUse">Use as recipe</button><button class="btn small ghost" data-act="axisClear">Clear</button></div>
+      <div class="pts" id="ptsList"></div>
+      <div class="tools">
+        <div class="tool"><h3>Test batch · $30</h3><p>Taste one amount in the back room. You get its exact score without spending a day.</p><div class="row"><input class="num" id="testX" type="number" min="0" max="10" step="0.1" placeholder="x" aria-label="Test amount"><button class="btn small blue" data-act="test">Run test</button></div></div>
+        <div class="tool"><h3>Buy the formula</h3><p>Skip the experiments. Each form gives away a different amount of the answer.</p><div id="research"></div></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="ledTitle">
+      <h2 id="ledTitle">Ledger</h2>
+      <div class="tbl"><table><thead><tr><th>Day</th><th>Weather</th><th>Recipe (t, s, i)</th><th>Price</th><th>Taste</th><th>Sold</th><th>Profit</th><th>Rival</th></tr></thead><tbody id="ledger"></tbody></table></div>
+    </section>
+  </div>
+</div>
+<div class="wrap foot"><button data-act="guide">How to play &amp; math moves</button><button data-act="teacher">Teacher notes</button></div>
+
+<dialog id="dWelcome" class="welcome"><div class="dl">
+  <h2>The Coffee Lab</h2>
+  <p>You just took over a tiny café across the street from <b>Roaster Co.</b>, a chain with a huge budget and a building full of analysts.</p>
+  <div class="stakes">The landlord is selling the block. The first shop to bank <b>$15,000</b> buys it. The other one closes.</div>
+  <p>Every weather has its own perfect recipe, and each ingredient's score follows a hidden parabola. Brew, plot your scores, find each vertex, then set the price at the top of the profit curve. Roaster Co. grows every day, so be quick.</p>
+  <label for="nameIn"><b>Name your café</b></label>
+  <input id="nameIn" maxlength="28" placeholder="The Math Mug" autocomplete="off">
+  <div class="row"><button class="btn big" data-act="start" id="startBtn" style="flex:1">Start brewing</button><button class="btn ghost" data-act="continue" id="contBtn" hidden style="flex:1">Continue saved café</button></div>
+</div></dialog>
+
+<dialog id="dReport"><div class="dl" id="reportBody"></div></dialog>
+<dialog id="dShop"><div class="dl" id="shopBody"></div></dialog>
+<dialog id="dBadges"><div class="dl"><button class="x" data-act="closeDlg" aria-label="Close">×</button><h2>Badges</h2><p class="sub">Earn them by playing like a mathematician.</p><div class="badges" id="badgeGrid"></div></div></dialog>
+<dialog id="dEnd"><div class="dl" id="endBody"></div></dialog>
+<dialog id="dGuide"><div class="dl guide"><button class="x" data-act="closeDlg" aria-label="Close">×</button><h2>How to play</h2>
+  <div class="seg" role="tablist" id="gTabs"><button role="tab" aria-selected="true" data-act="gtab" data-v="play">Playing</button><button role="tab" aria-selected="false" data-act="gtab" data-v="math">Math moves</button></div>
+  <div id="gPlay">
+    <h3>Each day</h3><p>Check the forecast and the news. Set temperature, sweetness and intensity, pick a price, then press <b>Brew &amp; open</b>. Rent is $150 a day whether you open or not.</p>
+    <h3>Taste</h3><p>Each ingredient earns its own score from a hidden parabola, and they add up to a total out of 100. Sunny, Heatwave and Rainy days each have different parabolas. Better taste brings more people in and lets you charge more.</p>
+    <h3>Your notebook</h3><p>Every brew adds three points, one per ingredient, to the notebook for that weather. Test batches add points for $30 without using a day. Days with a curve-changing event (exam week, cold snap, food tour, diet trend) aren't logged, because the curve was different that day.</p>
+    <h3>Price</h3><p>People who like your coffee still walk away if the price is too high. Each weather has a <b>price sensitivity S</b>. The share who buy is (Taste − S × price) ÷ 100.</p>
+    <h3>Buzz, critics, news</h3><p>Profitable days with taste of 80 or more build Buzz (+4% customers per level, up to 10). A day under 60 resets it. Critics are announced in the forecast: a 90+ cup earns a rave and +25% customers for 3 days, and under 70 earns −20% for 2 days. News events can change traffic, costs or even the shape of a curve.</p>
+    <h3>Beans</h3><p>Each cup uses as many bean units as its intensity. Normal beans cost $0.15 per unit. A bulk sack holds 2,000 units for $220 and goes stale after 4 days, so it pays off only if you sell enough before then.</p>
+    <h3>Espionage</h3><p>Once a day you can leak a fake temperature for today's weather. If it scores below their cutoff, they reject it. If you leak the exact vertex, you just helped them. Each success makes them more suspicious, so the cutoff rises.</p>
+    <h3>Winning</h3><p>Bank $15,000 before Roaster Co. does. If you fall below −$1,000, the bank shuts you down. Losses on days 1 to 3 are covered by a grand-opening grant.</p>
+  </div>
+  <div id="gMath" hidden>
+    <h3>1 · Symmetry</h3><p>A parabola is a mirror image of itself. If two amounts give the same score, the peak is exactly halfway between them.</p><div class="eq">h = (x₁ + x₂) ÷ 2</div><p>Use the red mirror line: when the reflected points land on your real points, the line is at x = h.</p>
+    <h3>2 · Standard form</h3><p>y = ax² + bx + c. The peak is at</p><div class="eq">h = −b ÷ (2a)</div><p>Plug h back in to get the best score, k.</p>
+    <h3>3 · Vertex form</h3><p>y = a(x − h)² + k hands you the peak (h, k). The number a tells you how steep the curve is: a = −8 is finicky (one step off costs 8 points), while a = −1 is forgiving.</p>
+    <h3>4 · Transformations</h3><p>News can reshape a curve for one day. f(x − 1.5) slides the peak 1.5 to the <b>right</b>. f(x + 1) slides it 1 to the <b>left</b>. Replacing a with 2a makes the curve twice as steep with the same peak.</p>
+    <h3>5 · Price is a factored-form parabola</h3><p>Profit per person walking by is</p><div class="eq">P(p) = (p − c)(T − S·p) ÷ 100</div><p>c is your cost per cup, T is your taste, and S is the weather's price sensitivity. The zeros are p = c, where you break even per cup, and p = T ÷ S, where nobody buys. The best price is halfway between them:</p><div class="eq">best price = (c + T ÷ S) ÷ 2</div>
+    <h3>6 · Solving for a leak</h3><p>To hit their cutoff L exactly, solve a(x − h)² + k = L:</p><div class="eq">x = h ± √((L − k) ÷ a)</div><p>Both answers work. Pick one between 0 and 10, and round toward h. Rounding away from the peak drops the score just under L, and they'll reject it.</p>
+  </div>
+</div></dialog>
+<dialog id="dTeacher"><div class="dl guide"><button class="x" data-act="closeDlg" aria-label="Close">×</button><h2>Teacher notes</h2>
+  <p>Each new game creates nine random parabolas: 3 weathers × 3 ingredients. Each one is f(x) = a(x − h)² + k, where a is one of −1/−2 (forgiving), −3/−4 (medium) or −6/−8 (finicky), h is given to one decimal, and the three k values for a weather add up to 100.</p>
+  <h3>Formulas</h3>
+  <div class="eq">Taste T = max(0, round(f_t + f_s + f_i))</div>
+  <div class="eq">Walk-bys = round(N₀ · (0.2 + 0.8·T/100) · multipliers)</div><p>N₀: Sunny 260, Heatwave 360, Rainy 200. The multipliers come from Buzz (+4%/level), upgrades (+12%, +25%), news and critics.</p>
+  <div class="eq">Sales = round(walk-bys · clamp((T − S·p)/100, 0, 1))</div><p>S: Sunny 10, Heatwave 7, Rainy 11.</p>
+  <div class="eq">Cost per cup c = 0.05t + 0.12s + 0.15i</div><p>Sweetness costs 3× during a milk shortage. Bean units from a sack are prepaid.</p>
+  <div class="eq">Net = p·Sales − c·Sales − 150</div>
+  <div class="eq">Rival = base · (1 + 0.07·(day − 1)) · (1 − 0.2·clamp((T − 70)/30, 0, 1)) · leak</div><p>Base: Sunny $288, Heatwave $408, Rainy $204. A great cup takes up to 20% of the rival's customers. A leak is accepted if its temperature score y ≥ L = k·min(0.9, 0.5 + 0.1·successes). It then multiplies their profit by 0.15 + 0.85·y/k. Leaking the exact vertex multiplies it by 1.5.</p>
+  <h3>Balance</h3><p>In simulations, a student who masters recipes and pricing by about day 12 almost always wins, around day 25. Mastery by day 16 wins about half the time. A sloppy recipe with a flat price loses to Roaster Co. around day 30.</p>
+  <h3>Collecting scores</h3><p>The end screen makes a one-line result code students can copy and paste into your form. If you host this file yourself, you can set <span class="mono">SCORE_URL</span> near the top of the script to a Google Apps Script web-app URL, and results will also be posted there.</p>
+</div></dialog>
+
+<script>
+{
+const SCORE_URL = ''; // optional Google Apps Script endpoint (works when hosted yourself)
+const KEY = 'coffeeLab.v3';
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (v, sign) => (v < 0 ? '−$' : (sign && v > 0 ? '+$' : '$')) + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const money0 = v => (v < 0 ? '−$' : '$') + Math.round(Math.abs(v)).toLocaleString('en-US');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= ENGINE ================= */
+const W = {
+  Sunny:   {n0:260, S:10, rival:288, temp:'78°F', h:{t:[5.5,7.5],s:[1.5,3.5], i:[6,8]}},
+  Heatwave:{n0:360, S:7,  rival:408, temp:'96°F', h:{t:[0.8,2.5],s:[6,8],   i:[2.5,4]}},
+  Rainy:   {n0:200, S:11, rival:204, temp:'52°F', h:{t:[7.5,9.2],s:[4,6],   i:[6.5,8.5]}}
+};
+const WN = Object.keys(W);
+const ING = ['t','s','i'];
+const GN = {t:'Temperature', s:'Sweetness', i:'Intensity'};
+const EVENTS = {
+  fair:    {name:'Street fair', txt:'Crowds everywhere: 1.5× customers walking by.', cust:1.5},
+  roadwork:{name:'Road work', txt:'The sidewalk is torn up: 0.7× customers.', cust:0.7},
+  coupon:  {name:'Roaster Co. coupons', txt:'Roaster Co. hands out coupons. You get 0.8× customers and they earn 1.3×.', cust:0.8, rival:1.3},
+  milk:    {name:'Milk shortage', txt:'Sweetener and milk cost 3× today. Check your cost per cup.', sweetCost:3},
+  exams:   {name:'Exam week', txt:'Students want it stronger. Intensity curve today is f(x − 1.5): the peak shifts 1.5 to the right.', shift:{i:1.5}},
+  chill:   {name:'Cold snap', txt:'A chilly breeze. Temperature curve today is f(x − 1): the peak shifts 1 to the right.', shift:{t:1}, not:['Heatwave']},
+  picky:   {name:'Food tour', txt:'A picky tour group is in town. Every curve today has a replaced by 2a: twice as steep, same peak.', stretch:2},
+  sugar:   {name:'Diet trend', txt:'Everyone is cutting sugar. Sweetness curve today is f(x + 1): the peak shifts 1 to the left.', shift:{s:-1}}
+};
+const UPG = {
+  survey: {name:'Walk-away survey', cost:100, txt:'Splits walk-aways in your daily report into "didn\'t like the taste" and "price too high".'},
+  market: {name:'Market research', cost:250, txt:'Reveals each weather\'s price sensitivity S and unlocks the Price lab profit curve.'},
+  sign:   {name:'Sidewalk chalkboard', cost:400, txt:'+12% customers walking by, every day.'},
+  machine:{name:'Second espresso machine', cost:1200, txt:'+25% customers walking by, every day.'}
+};
+const COST = {t:0.05, s:0.12, i:0.15, sack:2000, sackPrice:220, sackDays:4, test:30, std:150, vtx:450, rent:150};
+const BADGES = {
+  first:  ['Grand opening','Open your doors for the first time.'],
+  vertex: ['Vertex hunter','Brew one ingredient within 0.1 of its peak.'],
+  perfect:['Perfect cup','Score a taste of 99 or more.'],
+  triple: ['Triple crown','Brew a perfect cup in all three weathers.'],
+  shifter:['Shape shifter','Nail a shifted peak (within 0.2) on a transformation day.'],
+  sweet:  ['Sweet spot','Set a price within $0.20 of the best price for your cup.'],
+  spy:    ['Double agent','Get Roaster Co. to accept a fake recipe.'],
+  surgeon:['Surgical strike','Land a leak within 1 point of their cutoff.'],
+  critic: ["Critic's darling",'Earn a rave review from a visiting critic.'],
+  roll:   ['On a roll','Reach Buzz 5.'],
+  mathlete:['No cheat sheet','Win without buying any vertex form.']
+};
+const r1 = x => Math.round(x*10)/10, r2 = x => Math.round(x*100)/100;
+const rnd = (a,b) => Math.random()*(b-a)+a;
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+function genWeather(w){
+  const as = [pick([-1,-2]), pick([-3,-4]), pick([-6,-8])].sort(() => Math.random()-.5);
+  let k1,k2,k3; do { k1=Math.round(rnd(28,40)); k2=Math.round(rnd(28,40)); k3=100-k1-k2; } while(k3<24||k3>42);
+  const ks=[k1,k2,k3], out={};
+  ING.forEach((g,j) => { out[g] = {a:as[j], h:r1(rnd(...W[w].h[g])), k:ks[j]}; });
+  return out;
+}
+const f = (c,x) => c.a*(x-c.h)**2 + c.k;
+function evCurve(c,g,ev){ const e=ev&&EVENTS[ev]; let a=c.a,h=c.h; if(e&&e.shift&&e.shift[g]!=null) h=r1(c.h+e.shift[g]); if(e&&e.stretch) a=c.a*e.stretch; return {a,h,k:c.k}; }
+const curveEvent = ev => !!(ev && (EVENTS[ev].shift || EVENTS[ev].stretch));
+function starterNote(c){
+  let x=0; for(let n=0;n<60;n++){ x=r1(c.h+(Math.random()<.5?-1:1)*rnd(2.5,4)); if(x>=0&&x<=10) break; }
+  x=clamp(x,0,10); return {x, y:r1(f(c,x)), src:'note'};
+}
+function rollDay(day){
+  const w = day<=4 ? 'Sunny' : pick(['Sunny','Sunny','Heatwave','Heatwave','Rainy','Rainy','Sunny']);
+  let ev=null;
+  if(day>=6 && Math.random()<0.32){ const ok=Object.keys(EVENTS).filter(k=>!(EVENTS[k].not||[]).includes(w)); ev=pick(ok); }
+  return {w, ev, critic:false};
+}
+function newState(name){
+  const s = {v:3, name:name||'The Math Mug', day:1, bank:500, rival:0, goal:15000, curves:{}, notes:{}, own:{}, forecast:[],
+    buzz:0, maxBuzz:0, review:{mult:1,days:0}, sack:0, sackDays:0, leaks:0, nextCritic:8+Math.floor(Math.random()*3),
+    ledger:[], badges:{}, upg:{}, perfectW:{}, lastTaste:{}, axis:{}, over:null,
+    stats:{tests:0, research:0, vtx:0, firstPerfect:null, leaksHit:0, maxBehind:0},
+    recipe:{t:4,s:5,i:4,p:3}};
+  WN.forEach(w => { s.curves[w]=genWeather(w); s.notes[w]={}; s.own[w]={}; s.axis[w]={};
+    ING.forEach(g => { s.notes[w][g]=[starterNote(s.curves[w][g])]; s.own[w][g]={std:false,vtx:false}; s.axis[w][g]=null; }); });
+  for(let d=1; d<=5; d++) s.forecast.push(rollDay(d));
+  placeCritic(s);
+  return s;
+}
+function placeCritic(s){ s.forecast.forEach((d,i) => { d.critic = (s.day+i)===s.nextCritic; }); }
+function custMult(s, today){
+  let m = 1 + 0.04*s.buzz + (s.upg.sign?0.12:0) + (s.upg.machine?0.25:0);
+  if(today.ev && EVENTS[today.ev].cust) m *= EVENTS[today.ev].cust;
+  if(s.review.days>0) m *= s.review.mult;
+  return m;
+}
+function cupCost(s, r, today){ const sweet = COST.s*(today.ev==='milk'?3:1); return COST.t*r.t + sweet*r.s + (s.sack>0?0:COST.i)*r.i; }
+function brew(s, r){
+  const today=s.forecast[0], w=today.w, C=s.curves[w];
+  const parts={}; ING.forEach(g => parts[g] = r1(f(evCurve(C[g],g,today.ev), r[g])));
+  const T = Math.max(0, Math.round(parts.t+parts.s+parts.i));
+  const S = W[w].S;
+  const pot = Math.round(W[w].n0 * (0.2 + 0.8*Math.min(T,110)/100) * custMult(s,today));
+  const conv = clamp((T - S*r.p)/100, 0, 1);
+  const sales = Math.round(pot*conv);
+  const liked = Math.round(pot*Math.min(1,T/100));
+  const walkTaste = pot - liked, walkPrice = Math.max(0, liked - sales);
+  const beansNeeded = sales*r.i, fromSack = Math.min(s.sack, beansNeeded);
+  const ingredients = (COST.t*r.t + COST.s*(today.ev==='milk'?3:1)*r.s)*sales + (beansNeeded-fromSack)*COST.i;
+  const revenue = r.p*sales;
+  let net = revenue - ingredients - COST.rent, grant = 0;
+  if(s.day<=3 && net<0){ grant=-net; net=0; }
+  const cAvg = sales ? ingredients/sales : cupCost(s,r,today);
+  const best = r2((cAvg + T/S)/2);
+  return {w, ev:today.ev, critic:today.critic, parts, T, pot, conv, sales, liked, walkTaste, walkPrice, fromSack, revenue, ingredients, net, grant, best, r:{...r}};
+}
+function leakThreshold(s){ const w=s.forecast[0].w; return r1(s.curves[w].t.k*Math.min(0.9, 0.5+0.1*s.leaks)); }
+function rivalDay(s, T, leak){
+  const today=s.forecast[0], w=today.w;
+  let base = W[w].rival*(1 + 0.07*(s.day-1));
+  if(today.ev && EVENTS[today.ev].rival) base *= EVENTS[today.ev].rival;
+  base *= 1 - 0.2*clamp((T-70)/30, 0, 1);
+  let msg='', ok=null, y=null, L=null;
+  if(leak!=null && !isNaN(leak)){
+    const c=s.curves[w].t; y=r1(f(c,leak)); L=leakThreshold(s);
+    if(Math.abs(leak-c.h) < 0.05){ base*=1.5; ok='vertex'; msg=`You leaked ${leak}, the exact peak. Roaster Co. brewed a perfect batch and had a huge day.`; }
+    else if(y < L){ ok='rejected'; msg=`Rejected. Their test kitchen scored your temperature ${leak} at ${y}, below their cutoff of ${L}.`; }
+    else { const m = 0.15 + 0.85*Math.max(0,y)/c.k; base*=m; ok='hit'; msg=`They bought it. Your temperature ${leak} scored ${y} instead of their best ${c.k}, cutting their profit to ${Math.round(m*100)}%.`; }
+  }
+  return {net:r2(base), msg, ok, y, L};
+}
+
+/* ================= STATE / SAVE ================= */
+let S = null;
+const ui = {nbW:'Sunny', nbG:'t', leakOn:false, leakX:'', busy:false, priceT:'', gtab:'play', drag:false};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function loadSaved(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'null'); if(d && d.v===3 && !d.over) return d; }catch(e){} return null; }
+let toastT;
+function toast(msg){ let el=document.querySelector('.toast'); if(!el){ el=document.createElement('div'); el.className='toast'; el.setAttribute('role','status'); document.body.appendChild(el); } el.textContent=msg; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true, 3200); }
+function spend(cost){ if(S.bank < cost){ toast(`Not enough money. You need ${money0(cost)} and have ${money0(S.bank)}.`); return false; } S.bank -= cost; return true; }
+function award(id, list){ if(!S.badges[id]){ S.badges[id]=S.day; if(list) list.push(id); return true; } return false; }
+
+/* ================= DRAWING: icons & street ================= */
+function wIcon(w){
+  if(w==='Sunny') return `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffcf3d" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<line x1="20" y1="3" x2="20" y2="8" transform="rotate(${a} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="9" fill="#ffcf3d"/><circle cx="17" cy="17" r="4" fill="#ffe58a"/></svg>`;
+  if(w==='Heatwave') return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="17" r="12" fill="#ff7a2e"/><circle cx="16" cy="13" r="5" fill="#ffb066"/><path d="M8 33q4-3 8 0t8 0 8 0" fill="none" stroke="#ff7a2e" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#8cc8ff" stroke-width="2.5" stroke-linecap="round"><line x1="13" y1="28" x2="10" y2="35"/><line x1="21" y1="28" x2="18" y2="35"/><line x1="29" y1="28" x2="26" y2="35"/></g><path d="M9 26a7 7 0 0 1 2-13.5A9 9 0 0 1 28 11a7.5 7.5 0 0 1 3 15z" fill="#c9d3dd"/><path d="M11 12.5A9 9 0 0 1 28 11" fill="none" stroke="#eef3f7" stroke-width="2"/></svg>`;
+}
+const SKY = {Sunny:['#5fb4ee','#c8ecff'], Heatwave:['#ff9a4a','#ffe08a'], Rainy:['#6c7a88','#b7c3cd']};
+function drawStreet(){
+  const w = S.forecast[0].w, [s1,s2] = SKY[w];
+  const sun = w==='Rainy' ? '' : `<circle cx="${w==='Heatwave'?500:860}" cy="${w==='Heatwave'?70:58}" r="${w==='Heatwave'?52:34}" fill="${w==='Heatwave'?'#fff3b0':'#fff6c8'}" opacity=".95"/>`;
+  const clouds = w==='Rainy'
+    ? [[80,40,1.3],[330,30,1.6],[620,45,1.4],[860,28,1.5]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#9aa7b3"><ellipse cx="0" cy="14" rx="46" ry="16"/><ellipse cx="-14" cy="4" rx="22" ry="16"/><ellipse cx="16" cy="0" rx="26" ry="20"/></g>`).join('')
+    : w==='Sunny' ? `<g fill="#fff" opacity=".9"><g transform="translate(240 50)"><ellipse cx="0" cy="10" rx="40" ry="12"/><ellipse cx="-10" cy="2" rx="18" ry="13"/><ellipse cx="14" cy="0" rx="20" ry="15"/></g><g transform="translate(640 34) scale(.8)"><ellipse cx="0" cy="10" rx="40" ry="12"/><ellipse cx="14" cy="0" rx="20" ry="15"/></g></g>` : '';
+  const rain = w==='Rainy' ? `<g class="rain">${Array.from({length:70},(_,k)=>{const x=(k*53)%1000, y=(k*97)%300; return `<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+16}" style="animation-delay:${-(k%10)/14}s"/>`;}).join('')}</g>` : '';
+  const haze = w==='Heatwave' ? `<path d="M0 238 Q 60 232 120 238 T 240 238 T 360 238 T 480 238 T 600 238 T 720 238 T 840 238 T 960 238 T 1080 238" fill="none" stroke="#fff3c4" stroke-width="2" opacity=".5"/>` : '';
+  const far = w==='Rainy'?'#8d98a3':w==='Heatwave'?'#f0b27a':'#a9cbe3';
+  const mid = w==='Rainy'?'#77838f':w==='Heatwave'?'#dd9862':'#8fb5d2';
+  const name = esc(S.name.length>20 ? S.name.slice(0,19)+'…' : S.name);
+  const machine = S.upg.machine ? `<g transform="translate(150 178)"><rect width="34" height="30" rx="4" fill="#c7ccd1"/><rect x="4" y="4" width="26" height="8" rx="2" fill="#8a939b"/><rect x="12" y="16" width="10" height="10" fill="#4b3a2f"/></g>` : '';
+  const board = S.upg.sign ? `<g transform="translate(352 236)"><path d="M0 46 L14 0 L28 46" fill="none" stroke="#6b4b36" stroke-width="4"/><rect x="3" y="4" width="22" height="28" rx="2" fill="#24312e" stroke="#6b4b36" stroke-width="2"/><path d="M7 12h14M7 18h10M7 24h12" stroke="#f4f1e6" stroke-width="1.6"/></g>` : '';
+  $('street').innerHTML = `
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f3f7"/><stop offset="1" stop-color="#8fc9d6"/></linearGradient>
+  <linearGradient id="glassR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9eef2"/><stop offset="1" stop-color="#a7b4bf"/></linearGradient></defs>
+  <rect width="1000" height="330" fill="url(#sky)"/>${sun}${clouds}
+  <g fill="${far}">${[[0,120,70],[80,95,60],[150,130,50],[470,100,90],[520,80,60],[960,110,40]].map(([x,y,wd])=>`<rect x="${x}" y="${y}" width="${wd}" height="${260-y}"/>`).join('')}</g>
+  <g fill="${mid}"><rect x="440" y="140" width="130" height="120"/><rect x="455" y="120" width="40" height="20"/></g>
+  <!-- your cafe -->
+  <rect x="30" y="92" width="400" height="170" fill="#0f5d51"/><rect x="30" y="92" width="400" height="12" fill="#0b4a40"/><rect x="410" y="92" width="20" height="170" fill="#0b4a40"/>
+  <rect x="60" y="62" width="300" height="40" rx="8" fill="#f6efe3"/><rect x="60" y="92" width="300" height="10" rx="0" fill="#e2d6c3"/>
+  <text x="210" y="90" text-anchor="middle" font-family="Lilita One, Arial Black, sans-serif" font-size="27" fill="#0f5d51">${name}</text>
+  <rect x="55" y="150" width="160" height="105" fill="url(#glass)" stroke="#0b4a40" stroke-width="6"/><path d="M70 160 l40 0 l-50 80 z" fill="#fff" opacity=".35"/>
+  ${machine}
+  <rect x="236" y="150" width="62" height="108" fill="#0b4a40"/><rect x="242" y="156" width="50" height="102" fill="url(#glass)"/><circle cx="284" cy="210" r="3" fill="#f6c34a"/>
+  <rect x="316" y="150" width="88" height="70" fill="url(#glass)" stroke="#0b4a40" stroke-width="6"/>
+  <g>${Array.from({length:10},(_,k)=>`<path d="M${50+k*36} 118 h36 v18 a18 10 0 0 1 -36 0 z" fill="${k%2?'#f6efe3':'#13a38b'}"/>`).join('')}</g>
+  <path d="M50 118 h360" stroke="#0b4a40" stroke-width="3"/>
+  <g transform="translate(20 222)"><path d="M6 40h28l-4-22H10z" fill="#c4643c"/><path d="M6 18h28v-4H6z" fill="#a24f2d"/><circle cx="14" cy="8" r="10" fill="#3f9a52"/><circle cx="26" cy="6" r="9" fill="#55b468"/></g>
+  ${board}
+  <!-- roaster co -->
+  <rect x="560" y="58" width="420" height="204" fill="#b8382a"/><rect x="960" y="58" width="20" height="204" fill="#8f2a1f"/>
+  ${[0,1,2,3,4].map(k=>`<rect x="${585+k*76}" y="74" width="50" height="34" fill="#f2c7bf" opacity=".55"/>`).join('')}
+  <rect x="575" y="118" width="370" height="46" rx="6" fill="#1d1d1f"/><text x="760" y="151" text-anchor="middle" font-family="Lilita One, Arial Black, sans-serif" font-size="30" fill="#fff" letter-spacing="3">ROASTER CO.</text>
+  <circle cx="606" cy="141" r="15" fill="#e8462f"/><circle cx="914" cy="141" r="15" fill="#e8462f"/>
+  <rect x="585" y="176" width="140" height="80" fill="url(#glassR)" stroke="#8f2a1f" stroke-width="6"/><rect x="745" y="172" width="70" height="88" fill="#1d1d1f"/><rect x="751" y="178" width="58" height="82" fill="url(#glassR)"/>
+  <rect x="835" y="176" width="110" height="80" fill="url(#glassR)" stroke="#8f2a1f" stroke-width="6"/>
+  <!-- ground -->
+  <rect y="258" width="1000" height="40" fill="#c9c2b8"/><rect y="258" width="1000" height="4" fill="#ddd7cf"/>${Array.from({length:20},(_,k)=>`<rect x="${k*52}" y="262" width="2" height="36" fill="#b4ada3"/>`).join('')}
+  <rect y="296" width="1000" height="6" fill="#8d877f"/><rect y="302" width="1000" height="28" fill="#4a4d52"/>${Array.from({length:12},(_,k)=>`<rect x="${k*90+20}" y="314" width="44" height="4" fill="#e6d36a"/>`).join('')}
+  ${haze}${rain}<g id="crowd"></g>`;
+}
+
+/* ================= CUSTOMERS ================= */
+const SKIN=['#f1c7a5','#d9a27b','#a86b48','#7a4b31','#f5d8bf'], SHIRT=['#2f6fde','#e8a33d','#7b4fc9','#3aa35b','#e15b8c','#3c4a57','#d1503a','#1e9bb0'];
+function sprite(){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const sk=pick(SKIN), sh=pick(SHIRT), hair=pick(['#2b1b12','#6b4226','#e0b45a','#1a1a1a','#b24a2a']);
+  g.innerHTML=`<g class="body"><rect x="-6" y="-12" width="5" height="14" rx="2" fill="#33363b"/><rect x="1" y="-12" width="5" height="14" rx="2" fill="#2a2d31"/>
+  <rect x="-9" y="-34" width="18" height="24" rx="7" fill="${sh}"/><rect x="2" y="-33" width="6" height="22" rx="3" fill="#000" opacity=".15"/>
+  <circle cx="0" cy="-42" r="8" fill="${sk}"/><path d="M-8 -43 a8 8 0 0 1 16 0 q-8 -4 -16 0z" fill="${hair}"/></g><g class="bub"></g>`;
+  return g;
+}
+function bubble(g, text, color){
+  const b=g.querySelector('.bub'); const w=text.length*8+14;
+  b.innerHTML=`<rect x="${-w/2}" y="-76" width="${w}" height="22" rx="10" fill="#fff" stroke="${color}" stroke-width="2"/><path d="M-4 -55 l4 7 l4 -7z" fill="#fff"/><text x="0" y="-60" text-anchor="middle" font-family="Atkinson Hyperlegible, Verdana, sans-serif" font-weight="700" font-size="13" fill="${color}">${text}</text>`;
+}
+let walkers=[], rafId=null;
+function tick(now){
+  walkers = walkers.filter(wk => {
+    const t = now - wk.t0; if(t<0) return true;
+    let seg = wk.path.find((p,idx) => idx>0 && t <= p.at) ;
+    if(!seg){ wk.g.remove(); if(wk.done) wk.done(); return false; }
+    const k = wk.path.indexOf(seg), a = wk.path[k-1];
+    const u = (t - a.at)/(seg.at - a.at || 1), x = a.x + (seg.x - a.x)*u;
+    const dir = seg.x >= a.x ? 1 : -1, bob = Math.abs(Math.sin(t/90))*2*(seg.x!==a.x);
+    wk.g.setAttribute('transform', `translate(${x.toFixed(1)} ${(wk.y - bob).toFixed(1)}) scale(${wk.sc})`);
+    wk.g.querySelector('.body').setAttribute('transform', `scale(${dir} 1)`);
+    if(seg.say && !wk.said){ wk.said=true; bubble(wk.g, seg.say, seg.col); }
+    if(seg.fade){ wk.g.style.opacity = String(1-u); }
+    return true;
+  });
+  rafId = walkers.length ? requestAnimationFrame(tick) : null;
+}
+function addWalker(path, delay, done){
+  const crowd=$('crowd'); if(!crowd) return;
+  const g=sprite(); crowd.appendChild(g); const y=282+Math.random()*10, sc=0.95+Math.random()*0.15;
+  let at=0; const P=[{x:path[0].x, at:0}];
+  for(let k=1;k<path.length;k++){ const d=Math.abs(path[k].x-path[k-1].x); at += path[k].wait || d/ (0.11+Math.random()*0.03); P.push({...path[k], at}); }
+  g.setAttribute('transform',`translate(${P[0].x} ${y})`);
+  walkers.push({g, path:P, t0:performance.now()+delay, y, sc, done});
+  if(!rafId) rafId=requestAnimationFrame(tick);
+}
+function ambient(){
+  if(reduce || ui.busy || document.hidden || !$('crowd')) return;
+  if(walkers.length<3){ const l=Math.random()<.5; addWalker([{x:l?-30:1030},{x:l?1030:-30}], 0); }
+}
+function animateDay(res, rv, done){
+  if(reduce){ done(); return; }
+  const pot=Math.max(1,res.pot), n=clamp(Math.round(pot/14),6,24);
+  const nBuy=Math.round(n*res.sales/pot), nTaste=Math.round(n*res.walkTaste/pot), nPrice=Math.max(0,n-nBuy-nTaste);
+  const roles=[...Array(nBuy).fill('buy'),...Array(nTaste).fill('taste'),...Array(nPrice).fill('price')].sort(()=>Math.random()-.5);
+  const tally=$('tally'); tally.hidden=false; let sold=0, cash=0; tally.textContent='Sold 0 · $0';
+  const per = res.sales/Math.max(1,nBuy);
+  roles.forEach((role,k) => {
+    const fromL = Math.random()<.6, start = fromL?-30:1030, door = 262+Math.random()*16, delay=k*2400/n;
+    if(role==='buy') addWalker([{x:start},{x:door},{x:door, wait:350, say:pick(['Yum!','So good','Perfect','Mmm']), col:'#0a6b5b'},{x:door, wait:250, fade:true}], delay, () => { sold+=per; cash+=per*res.r.p; tally.textContent=`Sold ${Math.round(Math.min(sold,res.sales))} · ${money0(Math.min(cash,res.revenue))}`; });
+    else { const out = fromL?1030:-30; const say = role==='taste' ? pick(['Ew','Meh','Nope','Bleh']) : pick(['$$$?','Pricey!','Too much']);
+      const toRival = Math.random()<.5;
+      addWalker([{x:start},{x:door+(fromL?-30:30)},{x:door+(fromL?-30:30), wait:500, say, col:'#b52e1c'},{x:toRival?780:out},...(toRival?[{x:780,wait:200,fade:true}]:[])], delay); }
+  });
+  setTimeout(() => { tally.textContent=`Sold ${res.sales} · ${money0(res.revenue)}`; done(); setTimeout(()=>tally.hidden=true, 1500); }, 2400+2400);
+}
+
+/* ================= RENDER ================= */
+function renderHUD(){
+  $('shopName').textContent=S.name; $('meLbl').textContent=S.name;
+  $('bank').textContent=money0(S.bank); $('rival').textContent=money0(S.rival);
+  $('bank').className = S.bank<0?'neg':'';
+  $('meBar').style.width=clamp(S.bank/S.goal*100,0,100)+'%'; $('themBar').style.width=clamp(S.rival/S.goal*100,0,100)+'%';
+  $('day').textContent=S.day; $('buzz').textContent=S.buzz+(S.buzz?` (+${S.buzz*4}% customers)`:'');
+  $('reviewStat').innerHTML = S.review.days>0 ? `Review <b>${S.review.mult>1?'+':'−'}${Math.round(Math.abs(S.review.mult-1)*100)}% for ${S.review.days} more day${S.review.days>1?'s':''}</b>` : '';
+  $('bCount').textContent=`${Object.keys(S.badges).length}/${Object.keys(BADGES).length}`;
+}
+function renderForecast(){
+  $('forecast').innerHTML = S.forecast.map((d,k) => `<div class="fd ${k?'':'now'}">${wIcon(d.w)}<b>${k?'Day '+(S.day+k):'Today'}</b><span>${d.w}<span class="tmp"> · ${W[d.w].temp}</span></span>${(d.ev||d.critic)?`<div class="chips">${d.ev?`<span class="chip">${EVENTS[d.ev].name}</span>`:''}${d.critic?'<span class="chip critic">Critic</span>':''}</div>`:''}</div>`).join('');
+  const t=S.forecast[0], bits=[];
+  if(S.day<=3) bits.push(`<b>Grand opening:</b> a grant covers any loss on days 1 to 3, so experiment freely.`);
+  if(t.ev) bits.push(`<b>${EVENTS[t.ev].name}:</b> ${EVENTS[t.ev].txt}`);
+  if(t.critic) bits.push(`<b>A food critic visits today.</b> A taste of 90 or more earns a rave. Under 70 earns a bad review.`);
+  const next=S.forecast.findIndex((d,k)=>k>0&&d.critic); if(!t.critic && next>0) bits.push(`A critic is coming on day ${S.day+next}.`);
+  if(!bits.length) bits.push(`<b>${t.w}, ${W[t.w].temp}.</b> No news today. Roaster Co. is expected to make about ${money0(W[t.w].rival*(1+0.07*(S.day-1)))}.`);
+  $('news').innerHTML = `<div>${bits.join(' ')}</div>`;
+}
+function syncInputs(){ ['t','s','i','p'].forEach(k => { const v=S.recipe[k]; $(k).value=v; $(k+'N').value = k==='p'? v.toFixed(2) : v.toFixed(1); }); }
+function renderStation(){
+  const t=S.forecast[0], c=cupCost(S,S.recipe,t), m=S.recipe.p-c;
+  $('uc').textContent=money(c); $('um').textContent=money(m); $('um').className=m>=0?'pos':'neg';
+  $('beanTxt').textContent = S.sack>0 ? `Bulk sack: ${Math.floor(S.sack).toLocaleString()} bean units, stale in ${S.sackDays} day${S.sackDays>1?'s':''}. Beans are prepaid.` : 'No bulk beans. Beans cost $0.15 per unit of intensity.';
+  $('openBtn').disabled=$('closeBtn').disabled=ui.busy;
+}
+function renderTabs(){
+  $('nbW').innerHTML = WN.map(w => `<button role="tab" aria-selected="${ui.nbW===w}" data-act="nbW" data-v="${w}">${w}${S.forecast[0].w===w?' (today)':''}</button>`).join('');
+  $('nbG').innerHTML = ING.map(g => `<button role="tab" aria-selected="${ui.nbG===g}" data-act="nbG" data-v="${g}">${GN[g]}</button>`).join('');
+}
+function fmtStd(c){ const b=r2(-2*c.a*c.h), cc=r2(c.a*c.h*c.h+c.k); return `y = ${c.a}x² ${b<0?'−':'+'} ${Math.abs(b)}x ${cc<0?'−':'+'} ${Math.abs(cc)}`; }
+function fmtVtx(c){ return `y = ${c.a}(x − ${c.h})² + ${c.k}`; }
+function renderNotebook(){
+  renderTabs();
+  const w=ui.nbW, g=ui.nbG, own=S.own[w][g], c=S.curves[w][g];
+  const pts=S.notes[w][g];
+  $('ptsList').textContent = 'Data (x, y): ' + pts.slice().sort((a,b)=>a.x-b.x).map(p=>`(${p.x}, ${p.y})`).join('  ');
+  const ax=S.axis[w][g]; $('axisIn').value = ax==null?'':ax;
+  $('research').innerHTML = `
+    <button class="btn small ghost" style="width:100%;margin-bottom:6px" data-act="buy" data-v="std" ${own.std||own.vtx?'disabled':''}>Standard form · $${COST.std}</button>
+    ${own.std&&!own.vtx?`<div class="eq">${fmtStd(c)}</div><p style="margin:6px 0">Find h with −b ÷ (2a).</p>`:''}
+    <button class="btn small ghost" style="width:100%;margin-top:6px" data-act="buy" data-v="vtx" ${own.vtx?'disabled':''}>Vertex form · $${COST.vtx}</button>
+    ${own.vtx?`<div class="eq">${fmtVtx(c)}</div>`:''}`;
+  drawGraph();
+}
+let graphW=0;
+function drawGraph(){
+  const svg=$('graph'), w=svg.clientWidth||600, h=Math.round(clamp(w*0.58,230,340));
+  graphW=w; svg.setAttribute('viewBox',`0 0 ${w} ${h}`); svg.setAttribute('height',h);
+  const L=40,R=12,T=12,B=30, y0=-30,y1=50;
+  const X=x=>L+x/10*(w-L-R), Y=y=>T+(y1-y)/(y1-y0)*(h-T-B);
+  const W_=ui.nbW, G=ui.nbG, own=S.own[W_][G], c=S.curves[W_][G], pts=S.notes[W_][G], ax=S.axis[W_][G];
+  let out=`<defs><clipPath id="clip"><rect x="${L}" y="${T}" width="${w-L-R}" height="${h-T-B}"/></clipPath></defs>`;
+  for(let x=0;x<=10;x+=0.5) out+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${h-B}" stroke="var(${x%1?'--grid':'--grid2'})"/>`;
+  for(let y=y0;y<=y1;y+=5) out+=`<line x1="${L}" y1="${Y(y)}" x2="${w-R}" y2="${Y(y)}" stroke="var(${y%10?'--grid':'--grid2'})"/>`;
+  out+=`<line x1="${L}" y1="${Y(0)}" x2="${w-R}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1.5"/>`;
+  for(let x=0;x<=10;x+=1) out+=`<text x="${X(x)}" y="${h-10}" text-anchor="middle" font-size="12" fill="var(--muted)">${x}</text>`;
+  for(let y=y0;y<=y1;y+=10) out+=`<text x="${L-6}" y="${Y(y)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${y}</text>`;
+  out+=`<text x="${w-R-2}" y="${h-B-6}" text-anchor="end" font-size="12" fill="var(--muted)">${GN[G]} (x)</text><text x="${L+4}" y="${T+14}" font-size="12" fill="var(--muted)">score (y)</text>`;
+  if(own.std||own.vtx){ let d=''; for(let x=0;x<=10.001;x+=0.1) d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(f(c,x)).toFixed(1); out+=`<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.5" clip-path="url(#clip)" opacity=".8"/>`; }
+  const rx = S.recipe[G]; if(W_===S.forecast[0].w) out+=`<line x1="${X(rx)}" y1="${T}" x2="${X(rx)}" y2="${h-B}" stroke="var(--teal)" stroke-width="2" opacity=".6"/><text x="${X(rx)+4}" y="${h-B-6}" font-size="11" fill="var(--tealD)">recipe ${rx}</text>`;
+  if(ax!=null){
+    out+=`<line x1="${X(ax)}" y1="${T}" x2="${X(ax)}" y2="${h-B}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="${X(ax)-22}" y="${T}" width="44" height="20" rx="6" fill="var(--red)"/><text x="${X(ax)}" y="${T+14}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">x=${ax}</text>`;
+    pts.forEach(p => { const mx=r1(2*ax-p.x); if(mx<0||mx>10) return; const yy=clamp(p.y,y0,y1); out+=`<circle cx="${X(mx)}" cy="${Y(yy)}" r="7" fill="none" stroke="var(--red)" stroke-width="2"/>`; });
+  }
+  pts.forEach(p => { const yy=clamp(p.y,y0,y1), cl=p.y<y0, col=p.src==='test'?'var(--blue)':p.src==='brew'?'var(--teal)':'var(--gray)';
+    out += p.src==='test' ? `<rect x="${X(p.x)-5.5}" y="${Y(yy)-5.5}" width="11" height="11" fill="${col}"><title>(${p.x}, ${p.y})</title></rect>` : `<circle cx="${X(p.x)}" cy="${Y(yy)}" r="5.5" fill="${col}"><title>(${p.x}, ${p.y})</title></circle>`;
+    if(cl) out+=`<text x="${X(p.x)+8}" y="${Y(yy)-4}" font-size="11" fill="var(--muted)">${p.y}↓</text>`; });
+  svg.innerHTML=out;
+  svg._map={X,L,R,w};
+}
+function renderPrice(){
+  const t=S.forecast[0], Sx=W[t.w].S, c=cupCost(S,S.recipe,t);
+  if(!S.upg.market){
+    $('priceBody').innerHTML = `<div class="lock"><b>Locked. Buy Market research ($250) in Upgrades.</b>It reveals the price sensitivity S for each weather and draws your profit curve. Until then, try working out S yourself: share who bought = (Taste − S × price) ÷ 100.</div>`; return;
+  }
+  const last=S.lastTaste[t.w]; const Tv = ui.priceT!=='' ? +ui.priceT : (last ?? 80);
+  const z2=r2(Tv/Sx), best=r2((c+z2)/2), pk=(best-c)*(Tv-Sx*best)/100;
+  $('priceBody').innerHTML = `<div class="row" style="margin-bottom:8px"><label for="pT"><b>Expected taste T</b></label><input class="num" id="pT" type="number" min="0" max="110" step="1" value="${Tv}"><span class="sub" style="margin:0">S = ${Sx} today (${t.w}) · c = ${money(c)}</span></div>
+  <div class="eq">P(p) = (p − ${c.toFixed(2)})(${Tv} − ${Sx}p) ÷ 100</div>
+  <div class="graphBox" style="margin-top:8px"><svg id="pgraph" aria-label="Profit per passerby against price"></svg></div>
+  <p class="sub" style="margin:8px 0 0">Zeros at <b>${money(c)}</b> (break even per cup) and <b>${money(z2)}</b> (nobody buys). The peak is halfway between them. Teal line = your price.</p>`;
+  const svg=$('pgraph'), w=svg.clientWidth||400, h=200, L=44,R=10,Tp=10,B=26, pmax=Math.max(z2,c,S.recipe.p)+1.5;
+  const ymin=-Math.max(0.3,pk*0.4), ymax=Math.max(0.3,pk*1.25);
+  const X=p=>L+p/pmax*(w-L-R), Y=y=>Tp+(ymax-y)/(ymax-ymin)*(h-Tp-B);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`); svg.setAttribute('height',h);
+  let o=`<defs><clipPath id="pclip"><rect x="${L}" y="${Tp}" width="${w-L-R}" height="${h-Tp-B}"/></clipPath></defs>`;
+  for(let p=0;p<=pmax;p+=1) o+=`<line x1="${X(p)}" y1="${Tp}" x2="${X(p)}" y2="${h-B}" stroke="var(--grid)"/><text x="${X(p)}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--muted)">$${p}</text>`;
+  o+=`<line x1="${L}" y1="${Y(0)}" x2="${w-R}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1.5"/><text x="${L-6}" y="${Y(0)+4}" text-anchor="end" font-size="11" fill="var(--muted)">$0</text><text x="${L-6}" y="${Y(pk)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${money(pk)}</text>`;
+  let d=''; for(let p=0;p<=pmax;p+=pmax/120) d+=(d?'L':'M')+X(p).toFixed(1)+' '+Y((p-c)*(Tv-Sx*p)/100).toFixed(1);
+  o+=`<path d="${d}" fill="none" stroke="var(--gold)" stroke-width="3" clip-path="url(#pclip)"/>`;
+  [[c,'c'],[z2,'T/S']].forEach(([z,l])=>o+=`<circle cx="${X(z)}" cy="${Y(0)}" r="5" fill="var(--red)"/><text x="${X(z)}" y="${Y(0)-9}" text-anchor="middle" font-size="11" fill="var(--redD)">${l}</text>`);
+  o+=`<line x1="${X(best)}" y1="${Y(pk)}" x2="${X(best)}" y2="${Y(0)}" stroke="var(--gold)" stroke-dasharray="4 4"/><line x1="${X(S.recipe.p)}" y1="${Tp}" x2="${X(S.recipe.p)}" y2="${h-B}" stroke="var(--teal)" stroke-width="2"/>`;
+  svg.innerHTML=o;
+}
+function renderSpy(){
+  const t=S.forecast[0], L=leakThreshold(S), own=S.own[t.w].t;
+  $('spyBody').innerHTML = `<p style="margin:0 0 8px">Today (${t.w}) their cutoff is <b class="mono">${L}</b> on temperature${S.leaks?` (raised after ${S.leaks} accepted leak${S.leaks>1?'s':''})`:''}.</p>
+  ${own.vtx?`<div class="eq">${fmtVtx(S.curves[t.w].t)} = ${L}</div><p class="sub" style="margin:6px 0">Solve for x: x = h ± √((L − k) ÷ a). Inputs only take one decimal, so round <b>toward</b> the peak. Rounding away drops the score under the cutoff.</p>`:`<p class="sub" style="margin:0 0 8px">You'll need the ${t.w} temperature curve to aim. Use your notebook data or buy its vertex form.</p>`}
+  <div class="row"><label for="leakX"><b>Fake temperature</b></label><input class="num" id="leakX" type="number" min="0" max="10" step="0.1" value="${esc(ui.leakX)}"><label class="toggle"><input type="checkbox" id="leakOn" ${ui.leakOn?'checked':''}>Send with today's brew</label></div>`;
+}
+function renderLedger(){
+  $('ledger').innerHTML = S.ledger.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.w}${r.ev?' *':''}</td><td>${r.closed?'closed':`(${r.t}, ${r.s}, ${r.i})`}</td><td>${r.closed?'—':money(r.p)}</td><td>${r.closed?'—':r.T}</td><td>${r.closed?'—':r.sold}</td><td class="${r.net>=0?'pos':'neg'}">${money0(r.net)}</td><td>${money0(r.rv)}</td></tr>`).join('') || `<tr><td colspan="8" style="color:var(--muted);padding:16px">No days yet. Your first brew shows up here.</td></tr>`;
+}
+function renderAll(){ renderHUD(); renderForecast(); drawStreet(); syncInputs(); renderStation(); renderNotebook(); renderPrice(); renderSpy(); renderLedger(); }
+
+/* ================= ACTIONS ================= */
+function openDlg(id){ const d=$(id); if(!d.open) d.showModal(); }
+function closeDlg(el){ const d=el.closest('dialog'); if(d) d.close(); }
+function runTest(){
+  const v=parseFloat($('testX').value); if(isNaN(v)||v<0||v>10){ toast('Enter an amount from 0 to 10.'); return; }
+  if(!spend(COST.test)) return;
+  const x=r1(v), c=S.curves[ui.nbW][ui.nbG]; const y=r1(f(c,x));
+  { const L=S.notes[ui.nbW][ui.nbG]; if(!L.some(q=>q.x===x)) L.push({x,y,src:'test'}); } S.stats.tests++; S.stats.research+=COST.test;
+  toast(`${ui.nbW} ${GN[ui.nbG].toLowerCase()} at x = ${x} scored y = ${y}.`);
+  save(); renderHUD(); renderNotebook();
+}
+function buyResearch(kind){
+  const own=S.own[ui.nbW][ui.nbG], cost=kind==='std'?COST.std:COST.vtx;
+  if(own[kind]) return; if(!spend(cost)) return;
+  own[kind]=true; S.stats.research+=cost; if(kind==='vtx') S.stats.vtx++;
+  save(); renderHUD(); renderNotebook(); renderSpy();
+}
+function buySack(){ if(!spend(COST.sackPrice)) return; S.sack+=COST.sack; S.sackDays=COST.sackDays; toast('2,000 bean units delivered. They go stale in 4 days.'); save(); renderHUD(); renderStation(); renderPrice(); }
+function buyUpg(id){ if(S.upg[id]) return; if(!spend(UPG[id].cost)) return; S.upg[id]=S.day; save(); renderAll(); renderShop(); }
+
+function quoteFor(res){
+  if(res.sales===0 && res.T>=40) return `"${money(res.r.p)} for coffee? I'll go to Roaster Co." · Passerby`;
+  if(res.T<35) return pick([`"Did you brew the filters instead of the beans?" · Regular`,`"I have never been this disappointed by a beverage." · Mail carrier`]);
+  if(res.T<60) return pick([`"Something is way off. Too hot? Too sweet? I can't tell." · Regular`,`"Drinkable, if I hold my nose." · Student`]);
+  if(res.T<80) return pick([`"Fine, but not worth crossing the street for." · Regular`,`"Close. Something is a little off." · Barista from down the block`]);
+  if(res.T<95) return pick([`"Really good. I bet you're one tweak away." · Regular`,`"Now we're talking!" · Jogger`]);
+  return pick([`"This is the best cup on the block. Sorry, Roaster Co." · Regular`,`"I'd pay double. Please don't charge double." · Teacher`]);
+}
+function endOfDay(rec){
+  // shared aging for open/closed days
+  if(S.review.days>0) S.review.days--;
+  if(rec.newReview) S.review=rec.newReview;
+  if(S.sack>0){ S.sackDays--; if(S.sackDays<=0){ rec.flags.push(['bad',`Your last ${Math.floor(S.sack).toLocaleString()} bulk bean units went stale.`]); S.sack=0; } }
+  if(S.forecast[0].critic) S.nextCritic = S.day + 6 + Math.floor(Math.random()*4);
+  S.stats.maxBehind = Math.max(S.stats.maxBehind, S.rival - S.bank);
+}
+function openShop(){
+  if(ui.busy) return;
+  const r={...S.recipe}, today=S.forecast[0];
+  const res=brew(S,r);
+  let leak=null; if(ui.leakOn){ const v=parseFloat(ui.leakX); if(isNaN(v)||v<0||v>10){ toast('Enter a fake temperature from 0 to 10, or untick the leak.'); return; } leak=r1(v); }
+  const rv=rivalDay(S,res.T,leak);
+  ui.busy=true; renderStation();
+  // apply
+  const rec={res, rv, flags:[], badges:[], logged:false};
+  S.bank+=res.net; S.rival+=rv.net;
+  if(res.T>=80 && res.net>0) S.buzz=Math.min(10,S.buzz+1); else if(res.T<60) S.buzz=0;
+  S.maxBuzz=Math.max(S.maxBuzz,S.buzz);
+  S.sack=Math.max(0,S.sack-res.fromSack);
+  if(!curveEvent(today.ev)){ ING.forEach(g => { const L=S.notes[today.w][g]; if(!L.some(q=>q.x===r[g])) L.push({x:r[g], y:res.parts[g], src:'brew', d:S.day}); }); rec.logged=true; }
+  S.lastTaste[today.w]=res.T;
+  if(today.critic){ if(res.T>=90){ rec.newReview={mult:1.25,days:3}; rec.flags.push(['good',`The critic raved: "${esc(S.name)} is the best coffee in town." +25% customers for the next 3 days.`]); award('critic',rec.badges); }
+    else if(res.T<70){ rec.newReview={mult:0.8,days:2}; rec.flags.push(['bad',`The critic was not impressed (taste ${res.T}). −20% customers for the next 2 days.`]); }
+    else rec.flags.push(['',`The critic called it "solid" (taste ${res.T}). You need 90 or more for a rave.`]); }
+  if(rv.ok==='hit'){ S.leaks++; S.stats.leaksHit++; award('spy',rec.badges); if(rv.y-rv.L<=1) award('surgeon',rec.badges); }
+  // badges
+  award('first',rec.badges);
+  ING.forEach(g => { const ec=evCurve(S.curves[today.w][g],g,today.ev); if(Math.abs(r[g]-ec.h)<=0.1) award('vertex',rec.badges);
+    if(curveEvent(today.ev) && (EVENTS[today.ev].shift||{})[g]!=null && Math.abs(r[g]-ec.h)<=0.2) award('shifter',rec.badges); });
+  if(res.T>=99){ award('perfect',rec.badges); S.perfectW[today.w]=true; if(WN.every(w=>S.perfectW[w])) award('triple',rec.badges); }
+  if(res.T>=95 && !S.stats.firstPerfect) S.stats.firstPerfect=S.day;
+  if(res.sales>0 && Math.abs(r.p-res.best)<=0.2) award('sweet',rec.badges);
+  if(S.buzz>=5) award('roll',rec.badges);
+  S.ledger.push({d:S.day,w:today.w,ev:today.ev,t:r.t,s:r.s,i:r.i,p:r.p,T:res.T,sold:res.sales,net:res.net,rv:rv.net});
+  endOfDay(rec);
+  ui.leakOn=false; ui.leakX='';
+  save();
+  animateDay(res, rv, () => { ui.busy=false; renderHUD(); renderStation(); showReport(rec, false); });
+}
+function stayClosed(){
+  if(ui.busy) return;
+  const today=S.forecast[0], rv=rivalDay(S,0,null);
+  let net=-COST.rent, grant=0; if(S.day<=3){ grant=COST.rent; net=0; }
+  S.bank+=net; S.rival+=rv.net;
+  const rec={closed:true, res:{net,grant,w:today.w}, rv, flags:[], badges:[]};
+  if(today.critic) rec.flags.push(['','The critic found your door locked and went to Roaster Co. instead.']);
+  S.ledger.push({d:S.day,w:today.w,ev:today.ev,closed:true,net,rv:rv.net});
+  endOfDay(rec); save(); renderHUD(); showReport(rec, true);
+}
+function showReport(rec, closed){
+  const res=rec.res, rv=rec.rv, w=res.w;
+  let h=`<h2>Day ${S.day} · ${w}${closed?' · closed':''}</h2>`;
+  if(closed){
+    h+=`<div class="quote">"A closed sign? But I need my coffee!" · Regular</div>`;
+  } else {
+    const max=Math.max(...ING.map(g=>Math.abs(res.parts[g])),40);
+    h+=`<div class="quote">${quoteFor(res)}</div>
+    <h3 style="font-size:19px;margin-top:12px">Taste ${res.T} / 100</h3>
+    <div class="bars">${ING.map(g=>{const v=res.parts[g]; return `<div class="bar"><span>${GN[g]} (${res.r[g]})</span><div><i style="width:${clamp(Math.abs(v)/max*100,2,100)}%;background:${v<0?'var(--red)':'var(--teal)'}"></i></div><b class="mono">${v}</b></div>`;}).join('')}</div>
+    <p class="sub">${rec.logged?'These three points were added to your notebook.':'A news event reshaped a curve today, so these points weren\'t logged.'}</p>
+    <h3 style="font-size:19px">Customers</h3>
+    <div class="bars">
+      <div class="bar"><span>Walked by</span><div><i style="width:100%;background:var(--gray)"></i></div><b>${res.pot}</b></div>
+      ${S.upg.survey?`<div class="bar"><span>Liked the taste</span><div><i style="width:${res.liked/Math.max(1,res.pot)*100}%;background:var(--blue)"></i></div><b>${res.liked}</b></div>`:''}
+      <div class="bar"><span>Bought</span><div><i style="width:${res.sales/Math.max(1,res.pot)*100}%;background:var(--teal)"></i></div><b>${res.sales}</b></div>
+    </div>
+    <p class="sub">${S.upg.survey?`Walked away: <b>${res.walkTaste}</b> didn't like the taste, <b>${res.walkPrice}</b> thought it was too pricey.`:`<b>${res.pot-res.sales}</b> walked away. The Walk-away survey upgrade shows why.`} ${Math.round(res.conv*100)}% of passersby bought.</p>
+    <div class="money"><div><span>Revenue (${res.sales} × ${money(res.r.p)})</span><b>${money(res.revenue)}</b></div><div><span>Ingredients${res.fromSack?' (sack beans prepaid)':''}</span><b class="neg">−${money(res.ingredients)}</b></div><div><span>Rent</span><b class="neg">−$150.00</b></div>`;
+  }
+  if(closed) h+=`<div class="money"><div><span>Rent</span><b class="neg">−$150.00</b></div>`;
+  if(res.grant) h+=`<div><span>Grand-opening grant</span><b class="pos">${money(res.grant,true)}</b></div>`;
+  h+=`<div class="tot"><span><b>Your profit</b></span><b class="${res.net>=0?'pos':'neg'}">${money(res.net,true)}</b></div><div><span>Roaster Co. profit</span><b class="neg">${money(rv.net,true)}</b></div></div>`;
+  if(rv.msg) h+=`<div class="flag ${rv.ok==='hit'?'good':rv.ok==='vertex'?'bad':''}">${rv.msg}</div>`;
+  rec.flags.forEach(([k,t])=>h+=`<div class="flag ${k}">${t}</div>`);
+  if(rec.badges.length) h+=`<div class="flag good"><b>New badge${rec.badges.length>1?'s':''}:</b> ${rec.badges.map(b=>BADGES[b][0]).join(', ')}</div>`;
+  h+=`<button class="btn big" style="width:100%;margin-top:14px" data-act="nextDay">Next day</button>`;
+  $('reportBody').innerHTML=h; openDlg('dReport');
+}
+function nextDay(){
+  $('dReport').close();
+  if(S.bank>=S.goal) return finish('win');
+  if(S.rival>=S.goal) return finish('lose');
+  if(S.bank<=-1000) return finish('broke');
+  S.forecast.shift(); S.day++; S.forecast.push(rollDay(S.day+4)); placeCritic(S);
+  if(!S.forecast[0]) S.forecast[0]=rollDay(S.day);
+  ui.nbW=S.forecast[0].w; ui.priceT='';
+  save(); renderAll();
+}
+function finish(kind){
+  S.over=kind; if(kind==='win' && S.stats.vtx===0) award('mathlete');
+  save();
+  const nb=Object.keys(S.badges).length, nt=Object.keys(BADGES).length;
+  const code=`COFFEE LAB | ${S.name} | ${kind==='win'?'WON':kind==='broke'?'BANKRUPT':'LOST'} on day ${S.day} | bank ${money0(S.bank)} vs ${money0(S.rival)} | first 95+ cup: ${S.stats.firstPerfect?'day '+S.stats.firstPerfect:'none'} | tests ${S.stats.tests} | research ${money0(S.stats.research)} | vertex forms bought ${S.stats.vtx} | leaks landed ${S.stats.leaksHit} | badges ${nb}/${nt}`;
+  const title = kind==='win' ? 'You bought the building!' : kind==='broke' ? 'The bank shut you down' : 'Roaster Co. bought the building';
+  const blurb = kind==='win' ? `${esc(S.name)} banked $15,000 on day ${S.day}. Roaster Co. is packing up.` : kind==='broke' ? 'You fell below −$1,000. Losses pile up fast when the recipe is off. Use test batches and the mirror line to find each peak before you brew.' : `Roaster Co. reached $15,000 on day ${S.day}. Find your peaks sooner, and price at the top of the profit curve.`;
+  $('endBody').innerHTML = `<h2 style="color:${kind==='win'?'var(--tealD)':'var(--redD)'}">${title}</h2><p>${blurb}</p>
+  <div class="money"><div><span>Days played</span><b>${S.day}</b></div><div><span>First cup scoring 95+</span><b>${S.stats.firstPerfect?'Day '+S.stats.firstPerfect:'Never'}</b></div><div><span>Test batches run</span><b>${S.stats.tests}</b></div><div><span>Spent on research</span><b>${money0(S.stats.research)}</b></div><div><span>Leaks landed</span><b>${S.stats.leaksHit}</b></div><div><span>Badges</span><b>${nb} / ${nt}</b></div></div>
+  <h3 style="font-size:19px;margin-top:14px">Result code for your teacher</h3><textarea id="code" rows="4" readonly>${esc(code)}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn gold" data-act="copy" style="flex:1">Copy result code</button><button class="btn" data-act="restart" style="flex:1">Play again</button></div>`;
+  openDlg('dEnd');
+  if(SCORE_URL){ try{ fetch(SCORE_URL,{method:'POST',mode:'no-cors',body:JSON.stringify({code,name:S.name,result:kind,day:S.day,bank:S.bank,badges:nb})}).catch(()=>{}); }catch(e){} }
+}
+function renderShop(){
+  $('shopBody').innerHTML = `<button class="x" data-act="closeDlg" aria-label="Close">×</button><h2>Upgrades</h2><p class="sub">You have ${money0(S.bank)}. Investments pay off over time, but Roaster Co. isn't waiting.</p>
+  <div class="tools">${Object.entries(UPG).map(([id,u])=>`<div class="tool"><h3>${u.name}</h3><p>${u.txt}</p><button class="btn small ${S.upg[id]?'ghost':''}" style="width:100%" data-act="upg" data-v="${id}" ${S.upg[id]?'disabled':''}>${S.upg[id]?'Owned':'Buy · '+money0(u.cost)}</button></div>`).join('')}</div>`;
+}
+function renderBadges(){
+  $('badgeGrid').innerHTML = Object.entries(BADGES).map(([id,[n,d]])=>`<div class="badge ${S.badges[id]?'got':''}"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="${S.badges[id]?'var(--gold)':'var(--line)'}"/><path d="M8 15l4 4 8-9" fill="none" stroke="${S.badges[id]?'#5a3c00':'var(--muted)'}" stroke-width="3" stroke-linecap="round"/></svg><b>${n}</b>${d}${S.badges[id]?`<br><small>Day ${S.badges[id]}</small>`:''}</div>`).join('');
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click', e => {
+  const b=e.target.closest('[data-act]'); if(!b) return; const v=b.dataset.v;
+  switch(b.dataset.act){
+    case 'start': { const n=$('nameIn').value.trim().slice(0,28); S=newState(n||'The Math Mug'); ui.nbW='Sunny'; save(); $('dWelcome').close(); renderAll(); break; }
+    case 'continue': $('dWelcome').close(); renderAll(); break;
+    case 'open': openShop(); break;
+    case 'close': stayClosed(); break;
+    case 'nextDay': nextDay(); break;
+    case 'sack': buySack(); break;
+    case 'test': runTest(); break;
+    case 'buy': buyResearch(v); break;
+    case 'nbW': ui.nbW=v; renderNotebook(); break;
+    case 'nbG': ui.nbG=v; renderNotebook(); break;
+    case 'axisUse': { const ax=S.axis[ui.nbW][ui.nbG]; if(ax==null){ toast('Place the mirror line first.'); break; } if(ui.nbW!==S.forecast[0].w) toast(`Heads up: today is ${S.forecast[0].w}, but this is the ${ui.nbW} notebook.`); S.recipe[ui.nbG]=ax; syncInputs(); renderStation(); drawGraph(); renderPrice(); save(); break; }
+    case 'axisClear': S.axis[ui.nbW][ui.nbG]=null; save(); drawGraph(); break;
+    case 'shop': renderShop(); openDlg('dShop'); break;
+    case 'upg': buyUpg(v); break;
+    case 'guide': openDlg('dGuide'); break;
+    case 'teacher': openDlg('dTeacher'); break;
+    case 'badges': renderBadges(); openDlg('dBadges'); break;
+    case 'gtab': ui.gtab=v; $('gPlay').hidden=v!=='play'; $('gMath').hidden=v!=='math'; document.querySelectorAll('#gTabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v)); break;
+    case 'closeDlg': closeDlg(b); break;
+    case 'reset': if(b.dataset.armed){ try{localStorage.removeItem(KEY);}catch(e){} location.hash=''; startFresh(); } else { b.dataset.armed='1'; b.textContent='Tap again to erase'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='New game'; },3000); } break;
+    case 'restart': try{localStorage.removeItem(KEY);}catch(e){} $('dEnd').close(); startFresh(); break;
+    case 'copy': { const ta=$('code'); const done=()=>toast('Copied. Paste it wherever your teacher asked.'); if(navigator.clipboard) navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();toast('Press Ctrl+C (or Cmd+C) to copy.');}); else { ta.select(); toast('Press Ctrl+C (or Cmd+C) to copy.'); } break; }
+  }
+});
+['t','s','i','p'].forEach(k => {
+  const upd = (val) => { let x=parseFloat(val); if(isNaN(x)) return; x = k==='p' ? r2(clamp(x,0.5,20)) : r1(clamp(x,0,10)); S.recipe[k]=x; if(k==='p') $('p').value=x; else $(k).value=x; renderStation(); drawGraph(); renderPrice(); save(); };
+  $(k).addEventListener('input', e => { const x=parseFloat(e.target.value); $(k+'N').value = k==='p'? x.toFixed(2) : x.toFixed(1); upd(x); });
+  $(k+'N').addEventListener('change', e => { upd(e.target.value); syncInputs(); });
+});
+document.addEventListener('input', e => {
+  if(e.target.id==='leakX') ui.leakX=e.target.value;
+  if(e.target.id==='pT'){ ui.priceT=e.target.value; clearTimeout(ui.pt); ui.pt=setTimeout(()=>{ renderPrice(); const el=$('pT'); el.focus(); const n=el.value.length; try{el.setSelectionRange(n,n);}catch(err){} },500); }
+});
+document.addEventListener('change', e => { if(e.target.id==='leakOn') ui.leakOn=e.target.checked; if(e.target.id==='axisIn'){ const x=parseFloat(e.target.value); S.axis[ui.nbW][ui.nbG]= isNaN(x)?null:r1(clamp(x,0,10)); save(); drawGraph(); } });
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.id==='testX') runTest(); });
+// drag mirror line
+const gsvg=$('graph');
+function axisFromEvt(e){ const m=gsvg._map; if(!m) return; const rect=gsvg.getBoundingClientRect(); const px=(e.clientX-rect.left)*(m.w/rect.width); const x=r1(clamp((px-m.L)/(m.w-m.L-m.R)*10,0,10)); S.axis[ui.nbW][ui.nbG]=x; $('axisIn').value=x; drawGraph(); }
+gsvg.addEventListener('pointerdown', e => { ui.drag=true; gsvg.setPointerCapture(e.pointerId); axisFromEvt(e); });
+gsvg.addEventListener('pointermove', e => { if(ui.drag) axisFromEvt(e); });
+gsvg.addEventListener('pointerup', () => { ui.drag=false; save(); });
+const ro=new ResizeObserver(() => { if(S){ drawGraph(); if(S.upg.market) renderPrice(); } }); ro.observe($('gBox'));
+setInterval(ambient, 2200);
+
+function startFresh(){ S=newState('The Math Mug'); renderAll(); $('nameIn').value=''; $('contBtn').hidden=true; $('startBtn').textContent='Start brewing'; openDlg('dWelcome'); }
+function start(data){
+  const saved = (data && data.S && data.S.v===3 && !data.S.over) ? data.S : loadSaved();
+  if(saved){ S=saved; ui.nbW=S.forecast[0].w; renderAll(); $('contBtn').hidden=false; $('startBtn').textContent='Start a new café'; $('nameIn').value=''; openDlg('dWelcome'); }
+  else startFresh();
+}
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
